@@ -12,9 +12,9 @@
   'use strict';
 
   // ======== KONFIGURASI: ganti bagian ini ========
-  const FRIEND_USERNAME = 'username_teman'; // tanpa @
-  const MESSAGES = ['🔥']; // bisa isi beberapa baris, nanti dipilih acak kalau RANDOM = true
-  const RANDOM = false;
+  const FRIEND_USERNAME = 'holy._.m0ly'; // tanpa @
+  const MESSAGES = ['heyy apii', 'jangan lupa apinya', 'ciaa apiiii']; // dipilih acak tiap kirim
+  const RANDOM = true;
   // =================================================
 
   const STORAGE_KEY = 'stk_last_sent_date';
