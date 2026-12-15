@@ -4,6 +4,8 @@ plugins {
     id("org.jetbrains.kotlin.plugin.compose")
 }
 
+val vc: Int = (project.findProperty("vc") as String?)?.toIntOrNull() ?: 1
+
 android {
     namespace = "com.darulkirom.streaktiktok"
     compileSdk = 34
@@ -12,14 +14,14 @@ android {
         applicationId = "com.darulkirom.streaktiktok"
         minSdk = 26
         targetSdk = 34
-        versionCode = 1
-        versionName = "1.0"
+        versionCode = vc
+        versionName = "1.$vc"
     }
 
     buildTypes {
         release {
             isMinifyEnabled = false
-            signingConfig = signingConfigs.getByName("debug")
+            // sengaja tanpa signingConfig: APK ditandatangani di workflow dengan AOSP testkey
         }
     }
 
