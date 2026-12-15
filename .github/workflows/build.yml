@@ -27,6 +27,15 @@ jobs:
         with:
           gradle-version: 8.9
 
+      # DevTools mobile (Eruda, lisensi MIT) dibundel ke aplikasi supaya tidak bergantung pada CDN/CSP situs
+      - name: Ambil Eruda
+        run: |
+          mkdir -p /tmp/eruda app/src/main/assets
+          (cd /tmp/eruda && npm pack eruda@3 --silent && tar xzf eruda-*.tgz)
+          cp /tmp/eruda/package/eruda.js app/src/main/assets/eruda.js
+          test -s app/src/main/assets/eruda.js
+          ls -la app/src/main/assets
+
       # versionCode = nomor run, selalu naik, jadi update bisa menimpa versi lama
       - name: Build release (belum ditandatangani)
         run: gradle assembleRelease -Pvc=${{ github.run_number }} --no-daemon --stacktrace
