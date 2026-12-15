@@ -73,6 +73,20 @@
       const attrs = (el.getAttribute('data-e2e') || '') + ' ' + (el.getAttribute('aria-label') || '');
       if (re.test(attrs) && isVisible(el) && el !== input && !el.contains(input)) return el;
     }
+    return findSendByPosition(input);
+  }
+
+  // Fallback paling tahan banting: cari container baris input lewat sepotong nama class
+  // "InputAndSendButton" (biasanya tetap walau hash di depannya berubah), lalu ambil elemen
+  // role="button"/svg paling KANAN/TERAKHIR di baris itu (ikon kirim selalu paling akhir,
+  // setelah ikon gambar & emoji).
+  function findSendByPosition(input) {
+    let node = input.closest('[class*="InputAndSendButton"]') || input.parentElement;
+    for (let d = 0; d < 6 && node; d++, node = node.parentElement) {
+      const candidates = Array.from(node.querySelectorAll('svg[role="button"], button, [role="button"]'))
+        .filter(el => isVisible(el) && el !== input && !el.contains(input) && !input.contains(el));
+      if (candidates.length) return candidates[candidates.length - 1];
+    }
     return null;
   }
 
