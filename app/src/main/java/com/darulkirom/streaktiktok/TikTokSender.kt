@@ -20,6 +20,7 @@ class TikTokSender(
     private val s: Settings,
     private val message: String,
     private val timeoutMs: Long = 90_000L,
+    private val onPage: (WebView) -> Unit = {},
     private val onResult: (String, String) -> Unit
 ) {
     private val handler = Handler(Looper.getMainLooper())
@@ -117,6 +118,7 @@ class TikTokSender(
         webView.webViewClient = object : WebViewClient() {
             override fun onPageFinished(view: WebView?, url: String?) {
                 if (!finished) view?.evaluateJavascript(script, null)
+                view?.let { onPage(it) }
             }
         }
         handler.postDelayed({ finish("fail", "Timeout ${timeoutMs / 1000} detik") }, timeoutMs)
@@ -124,7 +126,7 @@ class TikTokSender(
         webView.loadUrl("https://www.tiktok.com/@$user")
     }
 
-    private inner class Bridge {
+    inner class Bridge {
         @JavascriptInterface
         fun result(status: String, msg: String) {
             handler.post { finish(status, msg) }

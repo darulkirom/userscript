@@ -37,6 +37,8 @@ import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.delay
 
 class MainActivity : ComponentActivity() {
+    private var resumeTick by mutableStateOf(0)
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContent {
@@ -46,6 +48,11 @@ class MainActivity : ComponentActivity() {
         }
     }
 
+    override fun onResume() {
+        super.onResume()
+        resumeTick++
+    }
+
     @Composable
     private fun Screen() {
         val ctx = this
@@ -53,6 +60,12 @@ class MainActivity : ComponentActivity() {
         var hourTxt by remember { mutableStateOf(st.hour.toString()) }
         var minTxt by remember { mutableStateOf(st.minute.toString()) }
         var logs by remember { mutableStateOf(Prefs.logs(ctx)) }
+
+        // selector bisa berubah dari inspector (SenderActivity); ambil nilai terbaru saat kembali ke layar ini
+        LaunchedEffect(resumeTick) {
+            val f = Prefs.load(ctx)
+            st = st.copy(selProfileBtn = f.selProfileBtn, selInput = f.selInput, selSend = f.selSend)
+        }
 
         LaunchedEffect(Unit) {
             while (true) {
