@@ -18,6 +18,12 @@
   function isVisible(el) {
     return !!el && (el.offsetWidth > 0 || el.offsetHeight > 0 || el.getClientRects().length > 0);
   }
+  function desc(el) {
+    if (!el) { return 'null'; }
+    return el.tagName.toLowerCase() +
+      '[e2e=' + (el.getAttribute('data-e2e') || '') + ',aria=' + (el.getAttribute('aria-label') || '') + ']' +
+      ' "' + ((el.innerText || '').trim().slice(0, 20)) + '"';
+  }
   function findByText(words) {
     var els = document.querySelectorAll('button, [role="button"], a');
     for (var i = 0; i < els.length; i++) {
@@ -46,15 +52,55 @@
       el.dispatchEvent(new KeyboardEvent(type, { key: 'Enter', code: 'Enter', keyCode: 13, which: 13, bubbles: true, cancelable: true }));
     });
   }
+  function guessSendBtn(input) {
+    var re = /send|kirim/i;
+    var all = document.querySelectorAll('[data-e2e], [aria-label], button');
+    for (var i = 0; i < all.length; i++) {
+      var el = all[i];
+      var attrs = (el.getAttribute('data-e2e') || '') + ' ' + (el.getAttribute('aria-label') || '');
+      if (re.test(attrs) && isVisible(el) && el !== input && !el.contains(input)) { return el; }
+    }
+    var node = input.parentElement;
+    for (var d = 0; d < 6 && node; d++, node = node.parentElement) {
+      var bs = node.querySelectorAll('button, [role="button"]');
+      var last = null;
+      for (var j = 0; j < bs.length; j++) {
+        if (isVisible(bs[j]) && !bs[j].contains(input)) { last = bs[j]; }
+      }
+      if (last) { return last; }
+    }
+    return null;
+  }
+  function waitEmpty(input, ms, cb) {
+    var t0 = Date.now();
+    (function poll() {
+      var el = qs(cfg.input) || input;
+      if (readInput(el) === '') { cb(true); return; }
+      if (Date.now() - t0 > ms) { cb(false); return; }
+      setTimeout(poll, 300);
+    })();
+  }
   function sendNow(input) {
+    log('input: ' + desc(input));
     if (readInput(input) === '') { finish('fail', 'Gagal mengetik pesan ke kotak input'); return; }
     var btn = qs(cfg.send);
-    if (btn && isVisible(btn)) { btn.click(); } else { pressEnter(input); }
-    setTimeout(function () {
-      var again = qs(cfg.input) || input;
-      if (readInput(again) === '') { finish('ok', 'Pesan terkirim'); }
-      else { finish('fail', 'Pesan belum terkirim (kotak input masih terisi)'); }
-    }, 2000);
+    if (!isVisible(btn)) { btn = guessSendBtn(input); }
+    if (btn) {
+      log('klik tombol kirim: ' + desc(btn));
+      btn.click();
+    } else {
+      log('tombol kirim tidak ketemu, Enter sintetis');
+      pressEnter(input);
+    }
+    waitEmpty(input, 2500, function (ok) {
+      if (ok) { finish('ok', 'Pesan terkirim'); return; }
+      log('belum terkirim, coba Enter native');
+      try { input.focus(); Android.nativeEnter(); } catch (e) { log('nativeEnter error'); }
+      waitEmpty(input, 3500, function (ok2) {
+        if (ok2) { finish('ok', 'Pesan terkirim (Enter native)'); }
+        else { finish('fail', 'Pesan belum terkirim (kotak input masih terisi): ' + desc(input)); }
+      });
+    });
   }
   function tick() {
     if (window.__stkDone) { return; }
@@ -74,7 +120,7 @@
       finish('login', 'Belum login: tombol/popup login terlihat (cookie tidak diterima TikTok, coba login manual)');
       return;
     }
-    if (elapsed > cfg.timeoutMs - 5000) {
+    if (elapsed > cfg.timeoutMs - 5000 && !typed) {
       if (sawCaptcha) { finish('captcha', 'Captcha muncul, selesaikan lewat mode layar terlihat'); }
       else { finish('fail', 'Elemen tidak ditemukan di ' + location.pathname + ' (cek selector)'); }
       return;
@@ -86,7 +132,7 @@
         setText(input, cfg.message);
         setTimeout(function () { sendNow(input); }, 800);
       }
-    } else {
+    } else if (!typed) {
       var btn = profileBtn;
       if (!isVisible(btn)) { btn = findByText(['message', 'pesan', 'kirim pesan']); }
       if (btn && Date.now() - lastClick > 8000) {

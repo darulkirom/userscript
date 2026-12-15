@@ -4,6 +4,7 @@ import android.annotation.SuppressLint
 import android.content.Context
 import android.os.Handler
 import android.os.Looper
+import android.view.KeyEvent
 import android.webkit.CookieManager
 import android.webkit.JavascriptInterface
 import android.webkit.WebView
@@ -132,6 +133,16 @@ class TikTokSender(
         @JavascriptInterface
         fun log(m: String) {
             Prefs.log(context, "js: $m")
+        }
+
+        /** Enter asli dari sistem (dipercaya browser, beda dengan event buatan JS). */
+        @JavascriptInterface
+        fun nativeEnter() {
+            handler.post {
+                webView.requestFocus()
+                webView.dispatchKeyEvent(KeyEvent(KeyEvent.ACTION_DOWN, KeyEvent.KEYCODE_ENTER))
+                webView.dispatchKeyEvent(KeyEvent(KeyEvent.ACTION_UP, KeyEvent.KEYCODE_ENTER))
+            }
         }
     }
 
