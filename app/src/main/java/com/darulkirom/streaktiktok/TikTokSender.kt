@@ -61,7 +61,7 @@ class TikTokSender(
     @SuppressLint("SetJavaScriptEnabled", "JavascriptInterface")
     fun start() {
         injectCookies()
-        CookieManager.getInstance().setAcceptThirdPartyCookie(webView, true)
+        CookieManager.getInstance().setAcceptThirdPartyCookies(webView, true)
         webView.settings.apply {
             javaScriptEnabled = true
             domStorageEnabled = true
