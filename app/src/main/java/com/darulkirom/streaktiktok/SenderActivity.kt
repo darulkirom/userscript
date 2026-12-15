@@ -7,6 +7,7 @@ import android.os.Bundle
 import android.view.Gravity
 import android.view.ViewGroup
 import android.webkit.CookieManager
+import android.webkit.JavascriptInterface
 import android.webkit.WebView
 import android.webkit.WebViewClient
 import android.widget.Button
@@ -19,7 +20,6 @@ class SenderActivity : ComponentActivity() {
     private var webView: WebView? = null
     private var sender: TikTokSender? = null
     private var erudaJs: String? = null
-    private var devOpen = false
 
     private fun dp(v: Int): Int = (v * resources.displayMetrics.density).toInt()
 
@@ -33,20 +33,23 @@ class SenderActivity : ComponentActivity() {
             }
         }
         val js = erudaJs ?: return
-        devOpen = false
         v.evaluateJavascript(
-            js + "\n;try{if(!window.__erudaInit){eruda.init();window.__erudaInit=true;}}catch(e){}",
+            js + "\n;try{" +
+                "if(!window.__erudaInit){eruda.init();window.__erudaInit=true;}" +
+                "if(!window.__stkErudaWrapped){var show=eruda.show,hide=eruda.hide;" +
+                "eruda.show=function(){window.__stkDevOpen=true;return show.apply(eruda,arguments);};" +
+                "eruda.hide=function(){window.__stkDevOpen=false;return hide.apply(eruda,arguments);};" +
+                "window.__stkErudaWrapped=true;}" +
+                "}catch(e){}",
             null
         )
     }
 
     private fun toggleDevtools(v: WebView) {
-        val js = if (devOpen) "(window.eruda?(eruda.hide(),'ok'):'none')" else "(window.eruda?(eruda.show(),'ok'):'none')"
+        val js = "(window.eruda?(window.__stkDevOpen?(eruda.hide(),'ok'):(eruda.show(),'ok')):'none')"
         v.evaluateJavascript(js) { r ->
             if (r != null && r.contains("none")) {
                 Toast.makeText(this, "DevTools belum termuat di halaman ini (tunggu halaman selesai dimuat)", Toast.LENGTH_SHORT).show()
-            } else {
-                devOpen = !devOpen
             }
         }
     }
@@ -76,6 +79,7 @@ class SenderActivity : ComponentActivity() {
 
         val wv = WebView(this)
         webView = wv
+        wv.addJavascriptInterface(InspectorBridge(), "Android")
 
         // bilah atas: kembali, judul, log, DevTools
         val bar = LinearLayout(this)
@@ -110,6 +114,9 @@ class SenderActivity : ComponentActivity() {
             wv.settings.apply {
                 javaScriptEnabled = true
                 domStorageEnabled = true
+                cacheMode = android.webkit.WebSettings.LOAD_DEFAULT
+                builtInZoomControls = true
+                displayZoomControls = false
                 useWideViewPort = true
                 loadWithOverviewMode = true
                 userAgentString = TikTokSender.DESKTOP_UA
@@ -152,5 +159,21 @@ class SenderActivity : ComponentActivity() {
         sender?.cancel()
         webView?.destroy()
         super.onDestroy()
+    }
+
+    inner class InspectorBridge {
+        @JavascriptInterface
+        fun saveSelector(target: String, selector: String) {
+            runOnUiThread {
+                val current = Prefs.load(this@SenderActivity)
+                val updated = when (target) {
+                    "input" -> current.copy(selInput = selector)
+                    "send" -> current.copy(selSend = selector)
+                    else -> current.copy(selProfileBtn = selector)
+                }
+                Prefs.save(this@SenderActivity, updated)
+                Toast.makeText(this@SenderActivity, "Selector $target disimpan", Toast.LENGTH_SHORT).show()
+            }
+        }
     }
 }

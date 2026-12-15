@@ -110,6 +110,9 @@ class TikTokSender(
         webView.settings.apply {
             javaScriptEnabled = true
             domStorageEnabled = true
+            cacheMode = android.webkit.WebSettings.LOAD_DEFAULT
+            builtInZoomControls = true
+            displayZoomControls = false
             useWideViewPort = true
             loadWithOverviewMode = true
             userAgentString = DESKTOP_UA
@@ -130,6 +133,20 @@ class TikTokSender(
         @JavascriptInterface
         fun result(status: String, msg: String) {
             handler.post { finish(status, msg) }
+        }
+
+        @JavascriptInterface
+        fun saveSelector(target: String, selector: String) {
+            handler.post {
+                val current = Prefs.load(context)
+                val updated = when (target) {
+                    "input" -> current.copy(selInput = selector)
+                    "send" -> current.copy(selSend = selector)
+                    else -> current.copy(selProfileBtn = selector)
+                }
+                Prefs.save(context, updated)
+                Prefs.log(context, "selector $target diperbarui: $selector")
+            }
         }
 
         @JavascriptInterface
