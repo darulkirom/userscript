@@ -2,7 +2,7 @@
 <resources>
     <string name="app_name">Streak TikTok</string>
     <string name="label_username">Username teman (tanpa @)</string>
-    <string name="label_cookie">Cookie TikTok (tempel string cookie)</string>
+    <string name="label_cookie">Cookie TikTok (string, header Cookie, atau JSON). Kosongkan jika pakai login manual</string>
     <string name="label_messages">Isi pesan (satu baris = satu pilihan)</string>
     <string name="label_random">Pilih pesan acak dari daftar</string>
     <string name="label_enabled">Jadwal harian aktif</string>
@@ -13,10 +13,11 @@
     <string name="label_sel_input">Selector kotak pesan</string>
     <string name="label_sel_send">Selector tombol kirim (kosong = tekan Enter)</string>
     <string name="btn_save">Simpan</string>
+    <string name="btn_login">Login manual di WebView</string>
     <string name="btn_send_bg">Kirim sekarang (latar belakang)</string>
     <string name="btn_send_visible">Kirim sekarang (layar terlihat)</string>
     <string name="title_log">Log</string>
     <string name="toast_saved">Tersimpan</string>
-    <string name="toast_need_data">Isi username dan cookie dulu</string>
+    <string name="toast_need_data">Isi username dulu</string>
     <string name="note_battery">Agar jadwal tepat waktu, matikan optimasi baterai untuk aplikasi ini di pengaturan HP.</string>
 </resources>

@@ -4,6 +4,7 @@
   var cfg = __CFG__;
   var started = Date.now();
   var clicked = false, typed = false, sawCaptcha = false, lastClick = 0;
+  var LOGIN_SEL = '[data-e2e="login-modal"], #login-modal, [data-e2e="login-container"], [data-e2e="top-login-button"]';
 
   function finish(status, msg) {
     window.__stkDone = true;
@@ -58,6 +59,7 @@
   function tick() {
     if (window.__stkDone) { return; }
     var elapsed = Date.now() - started;
+    var onMessages = location.pathname.indexOf('/messages') >= 0;
     if (location.pathname.indexOf('/login') >= 0) {
       finish('login', 'Cookie tidak valid atau kedaluwarsa (diarahkan ke halaman login)');
       return;
@@ -65,13 +67,18 @@
     if (qs('.captcha_verify_container, [id*="captcha"], iframe[src*="captcha"]')) {
       if (!sawCaptcha) { sawCaptcha = true; log('captcha muncul'); }
     }
+    var input = qs(cfg.input);
+    var profileBtn = qs(cfg.profileBtn);
+    var loginUi = qs(LOGIN_SEL);
+    if (elapsed > 15000 && !typed && !isVisible(input) && !isVisible(profileBtn) && isVisible(loginUi)) {
+      finish('login', 'Belum login: tombol/popup login terlihat (cookie tidak diterima TikTok, coba login manual)');
+      return;
+    }
     if (elapsed > cfg.timeoutMs - 5000) {
       if (sawCaptcha) { finish('captcha', 'Captcha muncul, selesaikan lewat mode layar terlihat'); }
       else { finish('fail', 'Elemen tidak ditemukan di ' + location.pathname + ' (cek selector)'); }
       return;
     }
-    var onMessages = location.pathname.indexOf('/messages') >= 0;
-    var input = qs(cfg.input);
     if (onMessages) {
       if (input && isVisible(input) && !typed) {
         typed = true;
@@ -80,7 +87,7 @@
         setTimeout(function () { sendNow(input); }, 800);
       }
     } else {
-      var btn = qs(cfg.profileBtn);
+      var btn = profileBtn;
       if (!isVisible(btn)) { btn = findByText(['message', 'pesan', 'kirim pesan']); }
       if (btn && Date.now() - lastClick > 8000) {
         lastClick = Date.now();

@@ -21,8 +21,8 @@ class SendWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ctx, 
         val attempt = inputData.getInt("attempt", 0)
         var retry = false
 
-        if (s.username.isBlank() || s.cookie.isBlank()) {
-            Prefs.log(c, "Username atau cookie kosong")
+        if (s.username.isBlank()) {
+            Prefs.log(c, "Username kosong")
         } else {
             Prefs.log(c, "Mulai kirim ke @${s.username.trim().removePrefix("@")} (percobaan ${attempt + 1})")
             val r = try {

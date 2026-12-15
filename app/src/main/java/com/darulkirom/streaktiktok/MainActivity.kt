@@ -75,7 +75,7 @@ class MainActivity : ComponentActivity() {
             minTxt = m.toString()
             Prefs.save(ctx, ns)
             if (ns.enabled) Scheduler.schedule(ctx) else Scheduler.cancel(ctx)
-            return ns.username.isNotBlank() && ns.cookie.isNotBlank()
+            return ns.username.isNotBlank()
         }
 
         Column(
@@ -149,6 +149,13 @@ class MainActivity : ComponentActivity() {
                 },
                 modifier = Modifier.fillMaxWidth()
             ) { Text(stringResource(R.string.btn_save)) }
+
+            OutlinedButton(
+                onClick = {
+                    startActivity(Intent(ctx, SenderActivity::class.java).putExtra("login", true))
+                },
+                modifier = Modifier.fillMaxWidth()
+            ) { Text(stringResource(R.string.btn_login)) }
 
             OutlinedButton(
                 onClick = {
