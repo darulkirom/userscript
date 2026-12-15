@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         TikTok Auto DM (streak)
 // @namespace    darulkirom
-// @version      1.1
+// @version      1.2
 // @description  Kirim 1 DM otomatis ke satu teman saat halaman TikTok dibuka (maks 1x per hari)
 // @match        https://www.tiktok.com/*
 // @run-at       document-idle
@@ -16,6 +16,7 @@
   // ======== KONFIGURASI ========
   const FRIEND_USERNAME = 'holy._.m0ly'; // tanpa @
   const MESSAGES = ['heyy apii', 'jangan lupa apinya', 'ciaa apiiii']; // dipilih acak
+  const TANDAI_HARIAN = false; // false = TANPA batas 1x/hari (mode tes, kirim tiap halaman dibuka). Ganti true kalau sudah beres.
   // =============================
 
   const KEY = 'stk_last_sent_date';
@@ -50,13 +51,13 @@
     return null;
   }
 
-  if (localStorage.getItem(KEY) === today()) {
-    console.log('[stk-userscript] sudah terkirim hari ini, skip');
-    return;
+  toast('script jalan (v1.2)');
+
+  if (TANDAI_HARIAN && localStorage.getItem(KEY) === today()) {
+    return toast('sudah terkirim hari ini, skip');
   }
   if (location.pathname.includes('/login')) {
-    console.log('[stk-userscript] belum login, berhenti');
-    return;
+    return toast('belum login, berhenti');
   }
 
   await sleep(1500);
@@ -101,10 +102,10 @@
     );
   }
 
-  // 5. tandai terkirim hanya kalau kotak input sudah kosong
+  // 5. cek hasil: kotak input kosong = terkirim
   const cleared = await waitFor(() => (input.textContent || '').trim() === '', 5000);
   if (cleared) {
-    localStorage.setItem(KEY, today());
+    if (TANDAI_HARIAN) localStorage.setItem(KEY, today());
     toast('terkirim ✔');
   } else {
     toast('GAGAL: pesan masih di kotak input, belum terkirim');
