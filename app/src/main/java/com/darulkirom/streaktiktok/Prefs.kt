@@ -21,7 +21,9 @@ data class Settings(
 object Prefs {
     const val DEF_PROFILE_BTN = "[data-e2e=\"message-button\"]"
     const val DEF_INPUT = "[data-e2e=\"chat-input\"] [contenteditable=\"true\"], div[contenteditable=\"true\"], textarea"
-    const val DEF_SEND = "[data-e2e=\"chat-send-button\"]"
+    // Diperbarui 2026-12-15: TikTok ganti atribut tombol kirim DM dari "chat-send-button" ke "dm-new-send-btn"
+    // (ditemukan manual lewat Eruda element picker).
+    const val DEF_SEND = "[data-e2e=\"dm-new-send-btn\"]"
 
     private val fmt = SimpleDateFormat("dd/MM HH:mm:ss", Locale.getDefault())
 
