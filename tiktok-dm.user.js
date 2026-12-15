@@ -19,7 +19,9 @@
 
   const STORAGE_KEY = 'stk_last_sent_date';
   const PROFILE_BTN_SEL = '[data-e2e="message-button"]';
-  const INPUT_SEL = '[data-e2e="chat-input"] [contenteditable="true"], div[contenteditable="true"], textarea';
+  // Diperbarui 2026-12-15 (dicek manual via element picker): container input yang asli
+  // "message-input-area", bukan "chat-input". Fallback div[contenteditable]/textarea tetap dijaga.
+  const INPUT_SEL = '[data-e2e="message-input-area"] [contenteditable="true"], [data-e2e="chat-input"] [contenteditable="true"], div[contenteditable="true"], textarea';
   const SEND_SEL = '[data-e2e="dm-new-send-btn"], [data-e2e="chat-send-button"]';
 
   function todayStr() {
